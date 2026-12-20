@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Water — 让科技离人更近一步</title>
+<style>
+  :root {
+    --bg: #000000;
+    --text: #f4f7fb;
+    --muted: #8d97a6;
+    --dim: #7f8a99;
+    --line: rgba(255, 255, 255, 0.10);
+    --blue: #8fc4ff;
+    --blue-soft: rgba(143, 196, 255, 0.45);
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    min-height: 100%;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+      "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    position: relative;
+  }
+
+  ::selection {
+    background: rgba(143, 196, 255, 0.28);
+    color: #ffffff;
+  }
+
+  a:focus-visible {
+    outline: 1px solid rgba(143, 196, 255, 0.7);
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+
+  /* ---------- 背景装饰 ---------- */
+  .bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  /* 中心柔和光晕 */
+  .bg::before {
+    content: "";
+    position: absolute;
+    left: 40%;
+    top: 40%;
+    width: 1100px;
+    height: 720px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(
+      closest-side,
+      rgba(72, 140, 255, 0.13),
+      rgba(72, 140, 255, 0.04) 55%,
+      transparent 78%
+    );
+    filter: blur(18px);
+  }
+
+  /* 四周轻微暗角，弱化层次 */
+  .bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      120% 95% at 50% 0%,
+      transparent 42%,
+      rgba(0, 0, 0, 0.65) 100%
+    );
+  }
+
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(90px);
+  }
+
+  .orb-1 {
+    width: 460px;
+    height: 460px;
+    right: -120px;
+    top: -140px;
+    background: rgba(72, 140, 255, 0.14);
+  }
+
+  .orb-2 {
+    width: 380px;
+    height: 380px;
+    left: -140px;
+    bottom: -120px;
+    background: rgba(72, 140, 255, 0.10);
+  }
+
+  /* 发光弧形圆环 */
+  .arc {
+    position: absolute;
+    border-radius: 50%;
+    -webkit-mask: radial-gradient(
+      farthest-side,
+      transparent calc(100% - 1.5px),
+      #000 calc(100% - 1.5px)
+    );
+    mask: radial-gradient(
+      farthest-side,
+      transparent calc(100% - 1.5px),
+      #000 calc(100% - 1.5px)
+    );
+    filter: blur(0.3px) drop-shadow(0 0 14px rgba(120, 180, 255, 0.32));
+    opacity: 0.62;
+  }
+
+  .arc-1 {
+    width: 880px;
+    height: 880px;
+    right: -320px;
+    top: -360px;
+    background: conic-gradient(
+      from 120deg,
+      transparent 0deg,
+      rgba(143, 196, 255, 0.5) 80deg,
+      transparent 195deg
+    );
+  }
+
+  .arc-2 {
+    width: 640px;
+    height: 640px;
+    right: -230px;
+    top: 150px;
+    background: conic-gradient(
+      from 155deg,
+      transparent 0deg,
+      rgba(143, 196, 255, 0.34) 55deg,
+      transparent 150deg
+    );
+    opacity: 0.5;
+  }
+
+  .arc-3 {
+    width: 1000px;
+    height: 1000px;
+    left: -580px;
+    bottom: -580px;
+    background: conic-gradient(
+      from 280deg,
+      transparent 0deg,
+      rgba(143, 196, 255, 0.4) 70deg,
+      transparent 175deg
+    );
+    opacity: 0.55;
+  }
+
+  .arc-4 {
+    width: 420px;
+    height: 420px;
+    left: 5%;
+    top: 24%;
+    background: conic-gradient(
+      from 35deg,
+      transparent 0deg,
+      rgba(143, 196, 255, 0.38) 55deg,
+      transparent 140deg
+    );
+    opacity: 0.3;
+  }
+
+  /* ---------- 顶部导航 ---------- */
+  .site-header {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    padding: 28px 56px;
+  }
+
+  .logo {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: #ffffff;
+    text-decoration: none;
+    line-height: 1;
+  }
+
+  .logo .dot {
+    color: var(--blue);
+  }
+
+  .nav {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 44px;
+  }
+
+  .nav a {
+    position: relative;
+    padding: 6px 0;
+    color: #9aa5b4;
+    font-size: 15px;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    transition: color 0.25s ease;
+  }
+
+  .nav a::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 0;
+    height: 1px;
+    transform: translateX(-50%);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(143, 196, 255, 0.9),
+      transparent
+    );
+    transition: width 0.3s ease;
+  }
+
+  .nav a:hover {
+    color: #ffffff;
+  }
+
+  .nav a:hover::after {
+    width: 100%;
+  }
+
+  /* ---------- 主体 ---------- */
+  main {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    min-height: calc(100vh - 76px);
+    display: flex;
+    flex-direction: column;
+    padding: 0 56px 52px;
+  }
+
+  /* ---------- 右侧主视觉 ---------- */
+  .hero-visual {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 60%;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.95;
+  }
+
+  .hero-visual svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    text-align: left;
+    padding: 40px 0 96px;
+  }
+
+  .hero h1 {
+    width: 33.333vw;
+    max-width: 100%;
+    font-size: clamp(52px, 6.4vw, 92px);
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    background: linear-gradient(180deg, #ffffff 32%, #b9cde8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .hero p {
+    width: 33.333vw;
+    max-width: 100%;
+    margin-top: 24px;
+    font-size: clamp(15px, 1.2vw, 17px);
+    line-height: 1.9;
+    color: var(--muted);
+    letter-spacing: 0.01em;
+  }
+
+  /* ---------- 右下数据 ---------- */
+  .stats {
+    position: relative;
+    z-index: 1;
+    align-self: flex-end;
+    display: flex;
+    align-items: flex-end;
+  }
+
+  .stat {
+    padding: 0 44px;
+    text-align: center;
+  }
+
+  .stat:first-child {
+    padding-left: 0;
+  }
+
+  .stat:last-child {
+    padding-right: 0;
+  }
+
+  .stat + .stat {
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .stat .value {
+    display: block;
+    font-size: 34px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+  }
+
+  .stat .plus {
+    color: var(--blue);
+    font-weight: 400;
+    margin-left: 1px;
+  }
+
+  .stat .label {
+    display: block;
+    margin-top: 10px;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    color: var(--dim);
+  }
+
+  /* ---------- 内容板块 ---------- */
+  .info-section {
+    position: relative;
+    z-index: 2;
+    flex: none;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 96px 56px;
+  }
+
+  .section-heading {
+    margin-bottom: 44px;
+  }
+
+  .section-eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--blue);
+    opacity: 0.75;
+  }
+
+  .section-title {
+    margin-top: 14px;
+    font-size: clamp(28px, 2.6vw, 36px);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--text);
+  }
+
+  .section-title::after {
+    content: "";
+    display: block;
+    width: 42px;
+    height: 2px;
+    margin-top: 18px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, rgba(143, 196, 255, 0.85), transparent);
+  }
+
+  .card {
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+  }
+
+  /* 个人简介 */
+  .about-card {
+    padding: 40px 44px;
+  }
+
+  .about-name {
+    font-size: 26px;
+    font-weight: 600;
+  }
+
+  .about-role {
+    margin-top: 10px;
+    font-size: 14px;
+    letter-spacing: 0.06em;
+    color: var(--blue);
+    opacity: 0.85;
+  }
+
+  .about-text {
+    max-width: 640px;
+    margin-top: 20px;
+    font-size: 15px;
+    line-height: 1.9;
+    color: var(--muted);
+  }
+
+  .about-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 26px;
+    list-style: none;
+  }
+
+  .about-tags li {
+    padding: 6px 14px;
+    font-size: 12px;
+    color: #b9c6d8;
+    border: 1px solid rgba(143, 196, 255, 0.18);
+    border-radius: 999px;
+    background: rgba(143, 196, 255, 0.05);
+  }
+
+  /* 生涯发展 */
+  .career-grid {
+    display: grid;
+    grid-template-columns: 1fr 1px 1fr;
+    column-gap: 48px;
+    padding: 40px 44px;
+  }
+
+  .career-divider {
+    width: 1px;
+    background: rgba(143, 196, 255, 0.35);
+  }
+
+  .career-stage {
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    color: var(--blue);
+    opacity: 0.8;
+  }
+
+  .career-col h3 {
+    margin-top: 12px;
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  .career-col > p {
+    margin-top: 12px;
+    font-size: 14px;
+    line-height: 1.9;
+    color: var(--muted);
+  }
+
+  .career-list {
+    margin-top: 22px;
+    list-style: none;
+  }
+
+  .career-list li {
+    position: relative;
+    padding: 11px 0 11px 18px;
+    font-size: 14px;
+    color: #c4cedd;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .career-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 19px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--blue);
+    opacity: 0.7;
+  }
+
+  /* 兴趣 */
+  .hobby-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    list-style: none;
+  }
+
+  .hobby-item {
+    padding: 28px 26px;
+  }
+
+  .hobby-no {
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    color: var(--blue);
+    opacity: 0.7;
+  }
+
+  .hobby-item h3 {
+    margin-top: 16px;
+    font-size: 17px;
+    font-weight: 500;
+  }
+
+  .hobby-item p {
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--muted);
+  }
+
+  /* 作品 */
+  .works-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .work-card {
+    display: flex;
+    flex-direction: column;
+    padding: 30px 28px;
+  }
+
+  .work-type {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--blue);
+    opacity: 0.75;
+  }
+
+  .work-card h3 {
+    margin-top: 14px;
+    font-size: 19px;
+    font-weight: 600;
+  }
+
+  .work-card p {
+    flex: 1;
+    margin-top: 12px;
+    font-size: 14px;
+    line-height: 1.85;
+    color: var(--muted);
+  }
+
+  .work-tag {
+    margin-top: 22px;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: #9fb4cf;
+  }
+
+  @media (max-width: 960px) {
+    .info-section {
+      padding: 72px 24px;
+    }
+
+    .hobby-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .career-grid {
+      grid-template-columns: 1fr;
+      row-gap: 32px;
+      padding: 32px 26px;
+    }
+
+    .career-divider {
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(143, 196, 255, 0.35), transparent);
+    }
+
+    .works-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .about-card {
+      padding: 32px 26px;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .hobby-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ---------- 适配 ---------- */
+  @media (max-width: 960px) {
+    .site-header {
+      padding: 22px 24px;
+    }
+
+    .nav {
+      gap: 26px;
+    }
+
+    .nav a {
+      font-size: 14px;
+    }
+
+    main {
+      padding: 0 24px 40px;
+    }
+
+    .hero {
+      padding: 32px 0 64px;
+    }
+
+    .stats {
+      align-self: stretch;
+      justify-content: space-between;
+    }
+
+    .stat {
+      flex: 1;
+      padding: 0 20px;
+    }
+
+    .stat:first-child {
+      padding-left: 0;
+    }
+
+    .stat:last-child {
+      padding-right: 0;
+    }
+
+    .stat .value {
+      font-size: 28px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .hero h1,
+    .hero p {
+      width: 100%;
+    }
+
+    .hero-visual {
+      display: none;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .nav {
+      display: none;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- 背景装饰 -->
+  <div class="bg" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="arc arc-1"></span>
+    <span class="arc arc-2"></span>
+    <span class="arc arc-3"></span>
+    <span class="arc arc-4"></span>
+  </div>
+
+  <!-- 顶部导航 -->
+  <header class="site-header">
+    <a class="logo" href="#">Water<span class="dot">.</span></a>
+    <nav class="nav" aria-label="主导航">
+      <a href="#about">个人简介</a>
+      <a href="#career">生涯发展</a>
+      <a href="#hobby">兴趣</a>
+      <a href="#works">作品</a>
+    </nav>
+  </header>
+
+  <!-- 主体 -->
+  <main>
+
+    <!-- 右侧主视觉：发光环形曲线 -->
+    <div class="hero-visual" aria-hidden="true">
+      <svg viewBox="0 0 1200 1000" preserveAspectRatio="xMaxYMax meet" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <filter id="haloWide" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="9" />
+          </filter>
+          <filter id="haloFine" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="2.5" />
+          </filter>
+        </defs>
+
+        <!-- 外层弥散光晕：浅蓝白，低亮度 -->
+        <g fill="none" stroke="#b9dcff" opacity="0.42" filter="url(#haloWide)">
+          <circle cx="660" cy="500" r="400" stroke-width="2.2" />
+          <circle cx="660" cy="500" r="310" stroke-width="1.8" />
+          <ellipse cx="640" cy="650" rx="555" ry="150" transform="rotate(-12 640 650)" stroke-width="2" />
+        </g>
+
+        <!-- 内侧细腻光晕 -->
+        <g fill="none" stroke="#d7ebff" opacity="0.3" filter="url(#haloFine)">
+          <circle cx="660" cy="500" r="400" stroke-width="1.6" />
+          <circle cx="660" cy="500" r="310" stroke-width="1.4" />
+          <ellipse cx="640" cy="650" rx="555" ry="150" transform="rotate(-12 640 650)" stroke-width="1.5" />
+        </g>
+
+        <!-- 纤细白色圆环线条 -->
+        <g fill="none" stroke="#f6faff">
+          <circle cx="660" cy="500" r="400" stroke-opacity="0.62" stroke-width="1" />
+          <circle cx="660" cy="500" r="310" stroke-opacity="0.28" stroke-width="1" />
+          <ellipse cx="640" cy="650" rx="555" ry="150" transform="rotate(-12 640 650)"
+            stroke-opacity="0.45" stroke-width="1" />
+        </g>
+      </svg>
+    </div>
+
+    <section class="hero">
+      <h1>让科技离人更近一步</h1>
+      <p>新一代青年对 AI 的运用，从灵感到成果，助你看到更多可能</p>
+    </section>
+
+    <!-- 右下数据 -->
+    <section class="stats" aria-label="数据概览">
+      <div class="stat">
+        <strong class="value">1<span class="plus">+</span></strong>
+        <span class="label">创作者在使用</span>
+      </div>
+      <div class="stat">
+        <strong class="value">0</strong>
+        <span class="label">效率提升</span>
+      </div>
+      <div class="stat">
+        <strong class="value">无</strong>
+        <span class="label">AI 助手在线</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- 个人简介 -->
+  <section id="about" class="info-section">
+    <div class="section-heading">
+      <p class="section-eyebrow">About</p>
+      <h2 class="section-title">个人简介</h2>
+    </div>
+    <div class="card about-card">
+      <h3 class="about-name">王施意</h3>
+      <p class="about-role">计算机专业 · 学生</p>
+      <p class="about-text">
+        热爱技术，喜欢学习前端与网络相关知识。从页面结构到网络原理，保持好奇心，
+        在持续学习与动手实践中，逐步建立自己的技术理解。
+      </p>
+      <ul class="about-tags">
+        <li>前端开发</li>
+        <li>网络技术</li>
+        <li>持续学习</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 生涯发展 -->
+  <section id="career" class="info-section">
+    <div class="section-heading">
+      <p class="section-eyebrow">Career</p>
+      <h2 class="section-title">生涯发展</h2>
+    </div>
+    <div class="card career-grid">
+      <div class="career-col">
+        <span class="career-stage">高中阶段</span>
+        <h3>接触编程与网页设计</h3>
+        <p>高中时期开始接触编程，对计算机产生浓厚兴趣，并尝试进行简单的网页设计。</p>
+        <ul class="career-list">
+          <li>编程入门与基础语法</li>
+          <li>网页设计基础（HTML / CSS）</li>
+          <li>简单静态页面制作</li>
+        </ul>
+      </div>
+      <div class="career-divider" aria-hidden="true"></div>
+      <div class="career-col">
+        <span class="career-stage">大学阶段</span>
+        <h3>借助 AI 提升学习效率</h3>
+        <p>进入大学后接触 AI 工具，将其运用到计算机作业与日常学习中，让任务完成更加高效。</p>
+        <ul class="career-list">
+          <li>AI 辅助学习与资料整理</li>
+          <li>高效完成计算机作业</li>
+          <li>持续学习前端与网络知识</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 兴趣 -->
+  <section id="hobby" class="info-section">
+    <div class="section-heading">
+      <p class="section-eyebrow">Hobby</p>
+      <h2 class="section-title">兴趣</h2>
+    </div>
+    <ul class="hobby-grid">
+      <li class="card hobby-item">
+        <span class="hobby-no">01</span>
+        <h3>研究网络技术</h3>
+        <p>关注网络原理与常见协议，动手验证学到的知识。</p>
+      </li>
+      <li class="card hobby-item">
+        <span class="hobby-no">02</span>
+        <h3>虚幻引擎</h3>
+        <p>了解虚幻引擎的基本使用，探索实时渲染与交互。</p>
+      </li>
+      <li class="card hobby-item">
+        <span class="hobby-no">03</span>
+        <h3>阅读技术文档</h3>
+        <p>习惯从官方文档入手，理清概念与使用方式。</p>
+      </li>
+      <li class="card hobby-item">
+        <span class="hobby-no">04</span>
+        <h3>编写简单网页</h3>
+        <p>用 HTML 与 CSS 记录想法，练习页面布局与样式。</p>
+      </li>
+    </ul>
+  </section>
+
+  <!-- 作品 -->
+  <section id="works" class="info-section">
+    <div class="section-heading">
+      <p class="section-eyebrow">Works</p>
+      <h2 class="section-title">作品</h2>
+    </div>
+    <div class="works-grid">
+      <article class="card work-card">
+        <span class="work-type">网页设计</span>
+        <h3>个人静态网页</h3>
+        <p>以 HTML + CSS 实现的个人展示页面，采用深色科技风与淡蓝色发光圆环装饰。</p>
+        <span class="work-tag">HTML / CSS</span>
+      </article>
+      <article class="card work-card">
+        <span class="work-type">前端练习</span>
+        <h3>简单页面实验</h3>
+        <p>围绕布局、配色与组件样式进行的小实验，在尝试中积累前端基础。</p>
+        <span class="work-tag">布局 / 样式</span>
+      </article>
+      <article class="card work-card">
+        <span class="work-type">知识整理</span>
+        <h3>学习笔记项目</h3>
+        <p>整理前端与网络相关的学习笔记，形成可持续复习的知识记录。</p>
+        <span class="work-tag">笔记 / 知识整理</span>
+      </article>
+    </div>
+  </section>
+
+</body>
+</html>
